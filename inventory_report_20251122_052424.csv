@@ -1,0 +1,3 @@
+﻿id,name,sku,size,pages_count,paper_type,cover_type,binding_type,print_type,unit_cost,selling_price,category,supplier,description,barcode,is_active,created_at,current_stock,min_stock_level,max_stock_level,reorder_point,stock_level,days_of_stock,value_of_stock
+P001,دفتر طالب A4,NOTEBOOK-A4-80P,A4,80,ورق عادي,ورق مقوى,دبوس معدني,أحادي اللون,663.6,948.1,دفاتر الطلاب,شركة الطباعة الوطنية,,,1,2025-11-21 21:24:23,0,50,1000,100,critical,0.0,0.0
+P002,دفتر ملاحظات B5,NOTEBOOK-B5-100P,B5,100,ورق نظيف,كرتون مقوى,حلزوني,ألوان جزئية,890.5,1200.75,مذكرات وملاحظات,شركة الطباعة الوطنية,,,1,2025-11-21 21:24:24,0,50,1000,100,critical,0.0,0.0

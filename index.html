@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام التسعير وإدارة المخزون - منتجات الطباعة</title>
+    
+    <!-- Google Fonts - IBM Plex Sans Arabic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- React and Babel -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        :root {
+            /* Color System */
+            --primary: #005A9C;
+            --primary-light: #E6F0F6;
+            --primary-dark: #003D69;
+            --neutral-text: #1A202C;
+            --neutral-text-secondary: #4A5568;
+            --neutral-border: #CBD5E0;
+            --background: #F7FAFC;
+            --surface: #FFFFFF;
+            --success: #2F855A;
+            --warning: #D69E2E;
+            --error: #C53030;
+            
+            /* Typography */
+            --font-family: 'IBM Plex Sans Arabic', sans-serif;
+            
+            /* Spacing */
+            --spacing-xs: 8px;
+            --spacing-sm: 12px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --spacing-xxl: 48px;
+            --spacing-xxxl: 64px;
+            
+            /* Border Radius */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            
+            /* Shadows */
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background);
+            color: var(--neutral-text);
+            line-height: 1.6;
+            direction: rtl;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--neutral-border);
+            padding: var(--spacing-md) var(--spacing-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--primary-light);
+            border-radius: var(--radius-sm);
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: flex;
+            flex: 1;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--surface);
+            border-left: 1px solid var(--neutral-border);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .menu-item {
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-md);
+            text-decoration: none;
+            color: var(--neutral-text);
+            border-radius: var(--radius-sm);
+            transition: all 0.25s ease;
+            font-weight: 500;
+        }
+
+        .menu-link:hover,
+        .menu-link.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        /* Content */
+        .content {
+            flex: 1;
+            padding: var(--spacing-xl);
+            overflow-y: auto;
+        }
+
+        .page-title {
+            font-size: 38px;
+            font-weight: 600;
+            margin-bottom: var(--spacing-xl);
+            color: var(--neutral-text);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: var(--spacing-lg);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--neutral-border);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--neutral-text);
+        }
+
+        .card-body {
+            padding: var(--spacing-lg);
+        }
+
+        /* Grid System */
+        .grid {
+            display: grid;
+            gap: var(--spacing-lg);
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .grid-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--spacing-xs);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--neutral-text-secondary);
+        }
+
+        .form-input {
+            width: 100%;
+            height: 44px;
+            padding: 0 var(--spacing-md);
+            border: 1px solid var(--neutral-border);
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            font-family: var(--font-family);
+            transition: border-color 0.25s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            border-width: 2px;
+        }
+
+        .form-select {
+            width: 100%;
+            height: 44px;
+            padding: 0 var(--spacing-md);
+            border: 1px solid var(--neutral-border);
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            font-family: var(--font-family);
+            background: var(--surface);
+        }
+
+        /* Buttons */
+        .btn {
+            height: 44px;
+            padding: 0 var(--spacing-lg);
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            font-weight: 500;
+            font-family: var(--font-family);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--neutral-text);
+            border: 1px solid var(--neutral-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-light);
+        }
+
+        /* Tables */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: var(--spacing-md);
+            text-align: right;
+            border-bottom: 1px solid var(--neutral-border);
+        }
+
+        .table th {
+            font-weight: 500;
+            color: var(--neutral-text-secondary);
+            font-size: 14px;
+        }
+
+        .table tbody tr {
+            height: 56px;
+            transition: background-color 0.25s ease;
+        }
+
+        .table tbody tr:hover {
+            background: var(--primary-light);
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .status-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .status-error {
+            background: var(--error);
+            color: white;
+        }
+
+        /* KPI Cards */
+        .kpi-card {
+            background: var(--surface);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .kpi-title {
+            font-size: 14px;
+            color: var(--neutral-text-secondary);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .kpi-value {
+            font-size: 38px;
+            font-weight: 600;
+            color: var(--neutral-text);
+        }
+
+        .kpi-change {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .kpi-change.positive {
+            color: var(--success);
+        }
+
+        .kpi-change.negative {
+            color: var(--error);
+        }
+
+        /* Search and Filters */
+        .search-bar {
+            width: 100%;
+            height: 48px;
+            padding: 0 var(--spacing-md);
+            border: 1px solid var(--neutral-border);
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            font-family: var(--font-family);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .filter-pills {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+            flex-wrap: wrap;
+        }
+
+        .filter-pill {
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--primary-light);
+            color: var(--primary);
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .filter-pill.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 1024px) {
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .sidebar {
+                width: 240px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-layout {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                order: 2;
+                padding: var(--spacing-md);
+            }
+            
+            .content {
+                order: 1;
+                padding: var(--spacing-md);
+            }
+            
+            .page-title {
+                font-size: 30px;
+            }
+            
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                padding: var(--spacing-sm) var(--spacing-md);
+            }
+            
+            .logo {
+                font-size: 20px;
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--neutral-border);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: var(--spacing-md);
+            border-radius: var(--radius-sm);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .alert-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .alert-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .alert-error {
+            background: var(--error);
+            color: white;
+        }
+
+        /* Price Display */
+        .price-display {
+            background: var(--primary-light);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-sm);
+            text-align: center;
+            margin-top: var(--spacing-lg);
+        }
+
+        .price-amount {
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .price-label {
+            font-size: 14px;
+            color: var(--neutral-text-secondary);
+            margin-bottom: var(--spacing-sm);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Sample Data
+        const sampleProducts = [
+            { id: 1, name: 'دفتر طالب A4', size: 'A4', pages: 80, paperType: 'ورق عادي', coverType: 'ورق مقوى', bindingType: 'دبوس معدني', stock: 150, price: 750 },
+            { id: 2, name: 'دفتر ملاحظات B5', size: 'B5', pages: 100, paperType: 'ورق نظيف', coverType: 'كرتون مقوى', bindingType: 'حلزوني', stock: 85, price: 1200 },
+            { id: 3, name: 'كتابة يدوية A4', size: 'A4', pages: 60, paperType: 'ورق نظيف', coverType: 'جلد فاخر', bindingType: 'تجليد قماشي', stock: 45, price: 2150 },
+            { id: 4, name: 'مذكرة دراسية A5', size: 'A5', pages: 120, paperType: 'ورق عادي', coverType: 'ورق مقوى', bindingType: 'دبوس معدني', stock: 200, price: 850 },
+            { id: 5, name: 'دفتر فنون A4', size: 'A4', pages: 40, paperType: 'ورق فنون', coverType: 'كرتون مقوى', bindingType: 'حلزوني', stock: 75, price: 950 }
+        ];
+
+        const sampleOrders = [
+            { id: 101, customer: 'مدرسة النجاح', product: 'دفتر طالب A4', quantity: 500, total: 375000, status: 'مكتمل', date: '2025-01-15' },
+            { id: 102, customer: 'محمد العربي', product: 'دفتر ملاحظات B5', quantity: 25, total: 30000, status: 'قيد التنفيذ', date: '2025-01-20' },
+            { id: 103, customer: 'شركة التعليم المتميز', product: 'كتابة يدوية A4', quantity: 100, total: 215000, status: 'مكتمل', date: '2025-01-18' }
+        ];
+
+        // Main App Component
+        function App() {
+            const [currentPage, setCurrentPage] = useState('dashboard');
+            const [products, setProducts] = useState(sampleProducts);
+            const [orders, setOrders] = useState(sampleOrders);
+
+            return (
+                <div className="app-container">
+                    <Header />
+                    <div className="main-layout">
+                        <Sidebar currentPage={currentPage} setCurrentPage={setCurrentPage} />
+                        <main className="content">
+                            {currentPage === 'dashboard' && <Dashboard products={products} orders={orders} />}
+                            {currentPage === 'pricing' && <PricingCalculator />}
+                            {currentPage === 'products' && <ProductsTable products={products} setProducts={setProducts} />}
+                            {currentPage === 'orders' && <OrdersTable orders={orders} setOrders={setOrders} />}
+                            {currentPage === 'inventory' && <InventoryManagement products={products} setProducts={setProducts} />}
+                            {currentPage === 'reports' && <ReportsSection />}
+                            {currentPage === 'settings' && <SettingsSection />}
+                        </main>
+                    </div>
+                </div>
+            );
+        }
+
+        // Header Component
+        function Header() {
+            return (
+                <header className="header">
+                    <div className="logo">
+                        <i className="fas fa-calculator"></i>
+                        نظام التسعير والإدارة
+                    </div>
+                    <div className="header-actions">
+                        <div className="user-info">
+                            <i className="fas fa-user-circle"></i>
+                            <span>أحمد محمد</span>
+                        </div>
+                        <button className="btn btn-secondary">
+                            <i className="fas fa-sign-out-alt"></i>
+                            تسجيل خروج
+                        </button>
+                    </div>
+                </header>
+            );
+        }
+
+        // Sidebar Component
+        function Sidebar({ currentPage, setCurrentPage }) {
+            const menuItems = [
+                { id: 'dashboard', label: 'لوحة التحكم', icon: 'fas fa-tachometer-alt' },
+                { id: 'pricing', label: 'حاسبة الأسعار', icon: 'fas fa-calculator' },
+                { id: 'products', label: 'إدارة المنتجات', icon: 'fas fa-box' },
+                { id: 'orders', label: 'الطلبات', icon: 'fas fa-shopping-cart' },
+                { id: 'inventory', label: 'إدارة المخزون', icon: 'fas fa-warehouse' },
+                { id: 'reports', label: 'التقارير', icon: 'fas fa-chart-bar' },
+                { id: 'settings', label: 'الإعدادات', icon: 'fas fa-cog' }
+            ];
+
+            return (
+                <nav className="sidebar">
+                    <ul className="sidebar-menu">
+                        {menuItems.map(item => (
+                            <li key={item.id} className="menu-item">
+                                <a
+                                    href="#"
+                                    className={`menu-link ${currentPage === item.id ? 'active' : ''}`}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        setCurrentPage(item.id);
+                                    }}
+                                >
+                                    <i className={item.icon}></i>
+                                    {item.label}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+            );
+        }
+
+        // Dashboard Component
+        function Dashboard({ products, orders }) {
+            const totalProducts = products.length;
+            const totalStock = products.reduce((sum, product) => sum + product.stock, 0);
+            const totalOrders = orders.length;
+            const completedOrders = orders.filter(order => order.status === 'مكتمل').length;
+            const totalRevenue = orders.reduce((sum, order) => sum + order.total, 0);
+
+            return (
+                <div>
+                    <h1 className="page-title">لوحة التحكم</h1>
+                    
+                    {/* KPI Cards */}
+                    <div className="grid grid-4">
+                        <div className="kpi-card">
+                            <div className="kpi-title">إجمالي المنتجات</div>
+                            <div className="kpi-value">{totalProducts}</div>
+                            <div className="kpi-change positive">+2 هذا الشهر</div>
+                        </div>
+                        <div className="kpi-card">
+                            <div className="kpi-title">إجمالي المخزون</div>
+                            <div className="kpi-value">{totalStock.toLocaleString()}</div>
+                            <div className="kpi-change positive">+15% هذا الشهر</div>
+                        </div>
+                        <div className="kpi-card">
+                            <div className="kpi-title">الطلبات المكتملة</div>
+                            <div className="kpi-value">{completedOrders}</div>
+                            <div className="kpi-change positive">+25% هذا الشهر</div>
+                        </div>
+                        <div className="kpi-card">
+                            <div className="kpi-title">إجمالي الإيرادات</div>
+                            <div className="kpi-value">{totalRevenue.toLocaleString()} دج</div>
+                            <div className="kpi-change positive">+30% هذا الشهر</div>
+                        </div>
+                    </div>
+
+                    {/* Charts Section */}
+                    <div className="grid grid-2">
+                        <div className="card">
+                            <div className="card-header">
+                                <h3 className="card-title">إحصائيات المبيعات</h3>
+                            </div>
+                            <div className="card-body">
+                                <canvas id="salesChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                        <div className="card">
+                            <div className="card-header">
+                                <h3 className="card-title">حالة المخزون</h3>
+                            </div>
+                            <div className="card-body">
+                                <canvas id="inventoryChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Recent Orders */}
+                    <div className="card">
+                        <div className="card-header">
+                            <h3 className="card-title">الطلبات الأخيرة</h3>
+                        </div>
+                        <div className="card-body">
+                            <table className="table">
+                                <thead>
+                                    <tr>
+                                        <th>رقم الطلب</th>
+                                        <th>العميل</th>
+                                        <th>المنتج</th>
+                                        <th>الكمية</th>
+                                        <th>إجمالي السعر</th>
+                                        <th>الحالة</th>
+                                        <th>التاريخ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {orders.slice(0, 5).map(order => (
+                                        <tr key={order.id}>
+                                            <td>{order.id}</td>
+                                            <td>{order.customer}</td>
+                                            <td>{order.product}</td>
+                                            <td>{order.quantity}</td>
+                                            <td>{order.total.toLocaleString()} دج</td>
+                                            <td>
+                                                <span className={`status-badge ${order.status === 'مكتمل' ? 'status-success' : 'status-warning'}`}>
+                                                    {order.status}
+                                                </span>
+                                            </td>
+                                            <td>{order.date}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Pricing Calculator Component
+        function PricingCalculator() {
+            const [formData, setFormData] = useState({
+                size: '',
+                pages: '',
+                paperType: '',
+                coverType: '',
+                bindingType: '',
+                quantity: 1,
+                printType: ''
+            });
+            
+            const [calculatedPrice, setCalculatedPrice] = useState(null);
+
+            const sizePrices = {
+                'A4': 100,
+                'A5': 85,
+                'B5': 90,
+                'A3': 150
+            };
+
+            const paperTypePrices = {
+                'ورق عادي': 0.5,
+                'ورق نظيف': 0.8,
+                'ورق فنون': 1.2,
+                'ورق مرن': 1.5
+            };
+
+            const coverTypePrices = {
+                'ورق مقوى': 15,
+                'كرتون مقوى': 25,
+                'جلد فاخر': 45,
+                'بلاستيك مقاوم': 35
+            };
+
+            const bindingTypePrices = {
+                'دبوس معدني': 5,
+                'حلزوني': 15,
+                'تجليد قماشي': 30,
+                'غرزة': 10
+            };
+
+            const printTypePrices = {
+                'أحادي اللون': 0.3,
+                'ألوان جزئية': 0.8,
+                'ألوان كاملة': 1.2
+            };
+
+            const calculatePrice = () => {
+                const baseSizePrice = sizePrices[formData.size] || 0;
+                const paperPrice = (paperTypePrices[formData.paperType] || 0) * formData.pages;
+                const coverPrice = coverTypePrices[formData.coverType] || 0;
+                const bindingPrice = bindingTypePrices[formData.bindingType] || 0;
+                const printPrice = (printTypePrices[formData.printType] || 0) * formData.pages;
+                
+                const basePrice = baseSizePrice + paperPrice + coverPrice + bindingPrice + printPrice;
+                const totalPrice = basePrice * formData.quantity;
+                
+                setCalculatedPrice(totalPrice);
+            };
+
+            const handleInputChange = (field, value) => {
+                setFormData(prev => ({
+                    ...prev,
+                    [field]: value
+                }));
+            };
+
+            return (
+                <div>
+                    <h1 className="page-title">حاسبة الأسعار</h1>
+                    
+                    <div className="grid grid-2">
+                        <div className="card">
+                            <div className="card-header">
+                                <h3 className="card-title">مواصفات المنتج</h3>
+                            </div>
+                            <div className="card-body">
+                                <div className="form-group">
+                                    <label className="form-label">حجم المنتج</label>
+                                    <select 
+                                        className="form-select"
+                                        value={formData.size}
+                                        onChange={(e) => handleInputChange('size', e.target.value)}
+                                    >
+                                        <option value="">اختر الحجم</option>
+                                        <option value="A4">A4</option>
+                                        <option value="A5">A5</option>
+                                        <option value="B5">B5</option>
+                                        <option value="A3">A3</option>
+                                    </select>
+                                </div>
+
+                                <div className="form-group">
+                                    <label className="form-label">عدد الصفحات</label>
+                                    <input 
+                                        type="number" 
+                                        className="form-input"
+                                        value={formData.pages}
+                                        onChange={(e) => handleInputChange('pages', e.target.value)}
+                                        placeholder="أدخل عدد الصفحات"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label className="form-label">نوع الورق</label>
+                                    <select 
+                                        className="form-select"
+                                        value={formData.paperType}
+                                        onChange={(e) => handleInputChange('paperType', e.target.value)}
+                                    >
+                                        <option value="">اختر نوع الورق</option>
+                                        <option value="ورق عادي">ورق عادي</option>
+                                        <option value="ورق نظيف">ورق نظيف</option>
+                                        <option value="ورق فنون">ورق فنون</option>
+                                        <option value="ورق مرن">ورق مرن</option>
+                                    </select>
+                                </div>
+
+                                <div className="form-group">
+                                    <label className="form-label">نوع الغلاف</label>
+                                    <select 
+                                        className="form-select"
+                                        value={formData.coverType}
+                                        onChange={(e) => handleInputChange('coverType', e.target.value)}
+                                    >
+                                        <option value="">اختر نوع الغلاف</option>
+                                        <option value="ورق مقوى">ورق مقوى</option>
+                                        <option value="كرتون مقوى">كرتون مقوى</option>
+                                        <option value="جلد فاخر">جلد فاخر</option>
+                                        <option value="بلاستيك مقاوم">بلاستيك مقاوم</option>
+                                    </select>
+                                </div>
+
+                                <div className="form-group">
+                                    <label className="form-label">نوع التجليد</label>
+                                    <select 
+                                        className="form-select"
+                                        value={formData.bindingType}
+                                        onChange={(e) => handleInputChange('bindingType', e.target.value)}
+                                    >
+                                        <option value="">اختر نوع التجليد</option>
+                                        <option value="دبوس معدني">دبوس معدني</option>
+                                        <option value="حلزوني">حلزوني</option>
+                                        <option value="تجليد قماشي">تجليد قماشي</option>
+                                        <option value="غرزة">غرزة</option>
+                                    </select>
+                                </div>
+
+                                <div className="form-group">
+                                    <label className="form-label">نوع الطباعة</label>
+                                    <select 
+                                        className="form-select"
+                                        value={formData.printType}
+                                        onChange={(e) => handleInputChange('printType', e.target.value)}
+                                    >
+                                        <option value="">اختر نوع الطباعة</option>
+                                        <option value="أحادي اللون">أحادي اللون</option>
+                                        <option value="ألوان جزئية">ألوان جزئية</option>
+                                        <option value="ألوان كاملة">ألوان كاملة</option>
+                                    </select>
+                                </div>
+
+                                <div className="form-group">
+                                    <label className="form-label">عدد النسخ</label>
+                                    <input 
+                                        type="number" 
+                                        className="form-input"
+                                        value={formData.quantity}
+                                        onChange={(e) => handleInputChange('quantity', e.target.value)}
+                                        min="1"
+                                    />
+                                </div>
+
+                                <button className="btn btn-primary" onClick={calculatePrice} style={{width: '100%'}}>
+                                    <i className="fas fa-calculator"></i>
+                                    حساب السعر
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="card">
+                            <div className="card-header">
+                                <h3 className="card-title">النتيجة</h3>
+                            </div>
+                            <div className="card-body">
+                                {calculatedPrice ? (
+                                    <div className="price-display">
+                                        <div className="price-label">السعر النهائي</div>
+                                        <div className="price-amount">{Math.round(calculatedPrice).toLocaleString()} دج</div>
+                                        <div style={{marginTop: '16px', fontSize: '14px', color: 'var(--neutral-text-secondary)'}}>
+                                            <p>الكمية: {formData.quantity} نسخة</p>
+                                            <p>سعر الوحدة: {Math.round(calculatedPrice / formData.quantity)} دج</p>
+                                        </div>
+                                        <div style={{marginTop: '16px', display: 'flex', gap: '8px'}}>
+                                            <button className="btn btn-primary">
+                                                <i className="fas fa-save"></i>
+                                                حفظ النموذج
+                                            </button>
+                                            <button className="btn btn-secondary">
+                                                <i className="fas fa-print"></i>
+                                                طباعة
+                                            </button>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div style={{textAlign: 'center', padding: '48px 0', color: 'var(--neutral-text-secondary)'}}>
+                                        <i className="fas fa-calculator" style={{fontSize: '48px', marginBottom: '16px'}}></i>
+                                        <p>املأ البيانات وانقر على "حساب السعر" لرؤية النتيجة</p>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Products Table Component
+        function ProductsTable({ products, setProducts }) {
+            const [searchTerm, setSearchTerm] = useState('');
+            const [filterType, setFilterType] = useState('all');
+
+            const filteredProducts = products.filter(product => {
+                const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
+                const matchesFilter = filterType === 'all' || product.stock > 50;
+                return matchesSearch && matchesFilter;
+            });
+
+            return (
+                <div>
+                    <h1 className="page-title">إدارة المنتجات</h1>
+                    
+                    <div className="card">
+                        <div className="card-body">
+                            <div style={{display: 'flex', gap: '16px', marginBottom: '16px', flexWrap: 'wrap'}}>
+                                <input
+                                    type="text"
+                                    className="search-bar"
+                                    placeholder="البحث في المنتجات..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    style={{flex: 1, minWidth: '250px'}}
+                                />
+                                <button className="btn btn-primary">
+                                    <i className="fas fa-plus"></i>
+                                    إضافة منتج جديد
+                                </button>
+                            </div>
+
+                            <div className="filter-pills">
+                                <button 
+                                    className={`filter-pill ${filterType === 'all' ? 'active' : ''}`}
+                                    onClick={() => setFilterType('all')}
+                                >
+                                    جميع المنتجات
+                                </button>
+                                <button 
+                                    className={`filter-pill ${filterType === 'in-stock' ? 'active' : ''}`}
+                                    onClick={() => setFilterType('in-stock')}
+                                >
+                                    متوفر في المخزون
+                                </button>
+                                <button 
+                                    className={`filter-pill ${filterType === 'low-stock' ? 'active' : ''}`}
+                                    onClick={() => setFilterType('low-stock')}
+                                >
+                                    مخزون منخفض
+                                </button>
+                            </div>
+
+                            <table className="table">
+                                <thead>
+                                    <tr>
+                                        <th>الاسم</th>
+                                        <th>الحجم</th>
+                                        <th>الصفحات</th>
+                                        <th>نوع الورق</th>
+                                        <th>نوع الغلاف</th>
+                                        <th>المخزون</th>
+                                        <th>السعر</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {filteredProducts.map(product => (
+                                        <tr key={product.id}>
+                                            <td>{product.name}</td>
+                                            <td>{product.size}</td>
+                                            <td>{product.pages}</td>
+                                            <td>{product.paperType}</td>
+                                            <td>{product.coverType}</td>
+                                            <td>
+                                                <span className={`status-badge ${product.stock > 50 ? 'status-success' : product.stock > 20 ? 'status-warning' : 'status-error'}`}>
+                                                    {product.stock}
+                                                </span>
+                                            </td>
+                                            <td>{product.price.toLocaleString()} دج</td>
+                                            <td>
+                                                <div style={{display: 'flex', gap: '8px'}}>
+                                                    <button className="btn btn-secondary" style={{height: '32px', fontSize: '12px', padding: '0 8px'}}>
+                                                        <i className="fas fa-edit"></i>
+                                                        تعديل
+                                                    </button>
+                                                    <button className="btn btn-secondary" style={{height: '32px', fontSize: '12px', padding: '0 8px'}}>
+                                                        <i className="fas fa-trash"></i>
+                                                        حذف
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Orders Table Component
+        function OrdersTable({ orders, setOrders }) {
+            const [searchTerm, setSearchTerm] = useState('');
+            const [filterStatus, setFilterStatus] = useState('all');
+
+            const filteredOrders = orders.filter(order => {
+                const matchesSearch = order.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                    order.product.toLowerCase().includes(searchTerm.toLowerCase());
+                const matchesFilter = filterStatus === 'all' || order.status === filterStatus;
+                return matchesSearch && matchesFilter;
+            });
+
+            return (
+                <div>
+                    <h1 className="page-title">إدارة الطلبات</h1>
+                    
+                    <div className="card">
+                        <div className="card-body">
+                            <div style={{display: 'flex', gap: '16px', marginBottom: '16px', flexWrap: 'wrap'}}>
+                                <input
+                                    type="text"
+                                    className="search-bar"
+                                    placeholder="البحث في الطلبات..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    style={{flex: 1, minWidth: '250px'}}
+                                />
+                                <button className="btn btn-primary">
+                                    <i className="fas fa-plus"></i>
+                                    إضافة طلب جديد
+                                </button>
+                            </div>
+
+                            <div className="filter-pills">
+                                <button 
+                                    className={`filter-pill ${filterStatus === 'all' ? 'active' : ''}`}
+                                    onClick={() => setFilterStatus('all')}
+                                >
+                                    جميع الطلبات
+                                </button>
+                                <button 
+                                    className={`filter-pill ${filterStatus === 'مكتمل' ? 'active' : ''}`}
+                                    onClick={() => setFilterStatus('مكتمل')}
+                                >
+                                    مكتملة
+                                </button>
+                                <button 
+                                    className={`filter-pill ${filterStatus === 'قيد التنفيذ' ? 'active' : ''}`}
+                                    onClick={() => setFilterStatus('قيد التنفيذ')}
+                                >
+                                    قيد التنفيذ
+                                </button>
+                                <button 
+                                    className={`filter-pill ${filterStatus === 'معلق' ? 'active' : ''}`}
+                                    onClick={() => setFilterStatus('معلق')}
+                                >
+                                    معلق
+                                </button>
+                            </div>
+
+                            <table className="table">
+                                <thead>
+                                    <tr>
+                                        <th>رقم الطلب</th>
+                                        <th>العميل</th>
+                                        <th>المنتج</th>
+                                        <th>الكمية</th>
+                                        <th>إجمالي السعر</th>
+                                        <th>الحالة</th>
+                                        <th>التاريخ</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {filteredOrders.map(order => (
+                                        <tr key={order.id}>
+                                            <td>{order.id}</td>
+                                            <td>{order.customer}</td>
+                                            <td>{order.product}</td>
+                                            <td>{order.quantity}</td>
+                                            <td>{order.total.toLocaleString()} دج</td>
+                                            <td>
+                                                <span className={`status-badge ${
+                                                    order.status === 'مكتمل' ? 'status-success' : 
+                                                    order.status === 'قيد التنفيذ' ? 'status-warning' : 'status-error'
+                                                }`}>
+                                                    {order.status}
+                                                </span>
+                                            </td>
+                                            <td>{order.date}</td>
+                                            <td>
+                                                <div style={{display: 'flex', gap: '8px'}}>
+                                                    <button className="btn btn-secondary" style={{height: '32px', fontSize: '12px', padding: '0 8px'}}>
+                                                        <i className="fas fa-eye"></i>
+                                                        عرض
+                                                    </button>
+                                                    <button className="btn btn-secondary" style={{height: '32px', fontSize: '12px', padding: '0 8px'}}>
+                                                        <i className="fas fa-edit"></i>
+                                                        تعديل
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Inventory Management Component
+        function InventoryManagement({ products, setProducts }) {
+            const [selectedProduct, setSelectedProduct] = useState(null);
+            const [adjustmentQuantity, setAdjustmentQuantity] = useState(0);
+
+            const handleStockAdjustment = (productId, adjustment) => {
+                setProducts(prev => prev.map(product => 
+                    product.id === productId 
+                        ? { ...product, stock: product.stock + adjustment }
+                        : product
+                ));
+            };
+
+            const lowStockProducts = products.filter(product => product.stock < 50);
+            const totalValue = products.reduce((sum, product) => sum + (product.stock * product.price), 0);
+
+            return (
+                <div>
+                    <h1 className="page-title">إدارة المخزون</h1>
+                    
+                    {/* Inventory Overview */}
+                    <div className="grid grid-3">
+                        <div className="kpi-card">
+                            <div className="kpi-title">إجمالي قيمة المخزون</div>
+                            <div className="kpi-value">{totalValue.toLocaleString()} دج</div>
+                        </div>
+                        <div className="kpi-card">
+                            <div className="kpi-title">منتجات مخزون منخفض</div>
+                            <div className="kpi-value">{lowStockProducts.length}</div>
+                            <div className="kpi-change warning">يحتاج إعادة تموين</div>
+                        </div>
+                        <div className="kpi-card">
+                            <div className="kpi-title">إجمالي القطع</div>
+                            <div className="kpi-value">{products.reduce((sum, p) => sum + p.stock, 0).toLocaleString()}</div>
+                        </div>
+                    </div>
+
+                    {/* Low Stock Alert */}
+                    {lowStockProducts.length > 0 && (
+                        <div className="alert alert-warning">
+                            <strong>تنبيه مخزون منخفض!</strong> لديك {lowStockProducts.length} منتجات تحتاج إعادة تموين.
+                            <button className="btn btn-secondary" style={{marginRight: '16px'}}>
+                                عرض التفاصيل
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Inventory Table */}
+                    <div className="card">
+                        <div className="card-header">
+                            <h3 className="card-title">تفاصيل المخزون</h3>
+                        </div>
+                        <div className="card-body">
+                            <table className="table">
+                                <thead>
+                                    <tr>
+                                        <th>المنتج</th>
+                                        <th>الكمية الحالية</th>
+                                        <th>السعر للوحدة</th>
+                                        <th>إجمالي القيمة</th>
+                                        <th>المستوى</th>
+                                        <th>تعديل الكمية</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {products.map(product => (
+                                        <tr key={product.id}>
+                                            <td>{product.name}</td>
+                                            <td>{product.stock}</td>
+                                            <td>{product.price.toLocaleString()} دج</td>
+                                            <td>{(product.stock * product.price).toLocaleString()} دج</td>
+                                            <td>
+                                                <span className={`status-badge ${
+                                                    product.stock > 50 ? 'status-success' : 
+                                                    product.stock > 20 ? 'status-warning' : 'status-error'
+                                                }`}>
+                                                    {product.stock > 50 ? 'مرتفع' : product.stock > 20 ? 'متوسط' : 'منخفض'}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div style={{display: 'flex', gap: '8px', alignItems: 'center'}}>
+                                                    <button 
+                                                        className="btn btn-secondary" 
+                                                        style={{height: '32px', fontSize: '12px', padding: '0 8px'}}
+                                                        onClick={() => handleStockAdjustment(product.id, -1)}
+                                                    >
+                                                        <i className="fas fa-minus"></i>
+                                                    </button>
+                                                    <input 
+                                                        type="number" 
+                                                        value={adjustmentQuantity}
+                                                        onChange={(e) => setAdjustmentQuantity(parseInt(e.target.value) || 0)}
+                                                        style={{width: '80px', height: '32px', fontSize: '12px'}}
+                                                        placeholder="الكمية"
+                                                    />
+                                                    <button 
+                                                        className="btn btn-secondary" 
+                                                        style={{height: '32px', fontSize: '12px', padding: '0 8px'}}
+                                                        onClick={() => handleStockAdjustment(product.id, 1)}
+                                                    >
+                                                        <i className="fas fa-plus"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Reports Section Component
+        function ReportsSection() {
+            return (
+                <div>
+                    <h1 className="page-title">التقارير والإحصائيات</h1>
+                    
+                    <div className="grid grid-2">
+                        <div className="card">
+                            <div className="card-header">
+                                <h3 className="card-title">تقرير المبيعات الشهري</h3>
+                            </div>
+                            <div className="card-body">
+                                <canvas id="monthlySalesChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div className="card">
+                            <div className="card-header">
+                                <h3 className="card-title">تقرير الأرباح</h3>
+                            </div>
+                            <div className="card-body">
+                                <canvas id="profitChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="card">
+                        <div className="card-header">
+                            <h3 className="card-title">إحصائيات المنتجات الأكثر مبيعاً</h3>
+                        </div>
+                        <div className="card-body">
+                            <div style={{padding: '16px 0'}}>
+                                <div style={{display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--neutral-border)'}}>
+                                    <span>دفتر طالب A4</span>
+                                    <span>850 قطعة مباعة</span>
+                                </div>
+                                <div style={{display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--neutral-border)'}}>
+                                    <span>دفتر ملاحظات B5</span>
+                                    <span>620 قطعة مباعة</span>
+                                </div>
+                                <div style={{display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--neutral-border)'}}>
+                                    <span>كتابة يدوية A4</span>
+                                    <span>340 قطعة مباعة</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Settings Section Component
+        function SettingsSection() {
+            return (
+                <div>
+                    <h1 className="page-title">الإعدادات</h1>
+                    
+                    <div className="grid grid-2">
+                        <div className="card">
+                            <div className="card-header">
+                                <h3 className="card-title">إعدادات العمل</h3>
+                            </div>
+                            <div className="card-body">
+                                <div className="form-group">
+                                    <label className="form-label">اسم الشركة</label>
+                                    <input type="text" className="form-input" defaultValue="شركة الطباعة المتقدمة" />
+                                </div>
+                                <div className="form-group">
+                                    <label className="form-label">هاتف الشركة</label>
+                                    <input type="text" className="form-input" defaultValue="021-XX-XX-XX" />
+                                </div>
+                                <div className="form-group">
+                                    <label className="form-label">عنوان الشركة</label>
+                                    <textarea className="form-input" rows="3" defaultValue="الجزائر العاصمة، حي بن عكنون"></textarea>
+                                </div>
+                                <button className="btn btn-primary">حفظ التغييرات</button>
+                            </div>
+                        </div>
+
+                        <div className="card">
+                            <div className="card-header">
+                                <h3 className="card-title">إعدادات الأسعار</h3>
+                            </div>
+                            <div className="card-body">
+                                <div className="form-group">
+                                    <label className="form-label">هامش الربح الافتراضي (%)</label>
+                                    <input type="number" className="form-input" defaultValue="30" />
+                                </div>
+                                <div className="form-group">
+                                    <label className="form-label">خصم الكمية الافتراضي (%)</label>
+                                    <input type="number" className="form-input" defaultValue="10" />
+                                </div>
+                                <div className="form-group">
+                                    <label className="form-label">ضريبة القيمة المضافة (%)</label>
+                                    <input type="number" className="form-input" defaultValue="19" />
+                                </div>
+                                <button className="btn btn-primary">حفظ التغييرات</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Initialize Charts
+        useEffect(() => {
+            // Sales Chart
+            const salesCtx = document.getElementById('salesChart');
+            if (salesCtx) {
+                new Chart(salesCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو'],
+                        datasets: [{
+                            label: 'المبيعات (دج)',
+                            data: [125000, 132000, 118000, 145000, 162000, 189000],
+                            borderColor: '#005A9C',
+                            backgroundColor: 'rgba(0, 90, 156, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            title: {
+                                display: true,
+                                text: 'تطور المبيعات خلال 6 أشهر'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value.toLocaleString() + ' دج';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Inventory Chart
+            const inventoryCtx = document.getElementById('inventoryChart');
+            if (inventoryCtx) {
+                new Chart(inventoryCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['مرتفع', 'متوسط', 'منخفض'],
+                        datasets: [{
+                            data: [65, 25, 10],
+                            backgroundColor: ['#2F855A', '#D69E2E', '#C53030'],
+                            borderWidth: 2,
+                            borderColor: '#FFFFFF'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            },
+                            title: {
+                                display: true,
+                                text: 'توزيع مستويات المخزون (%)'
+                            }
+                        }
+                    }
+                });
+            }
+        }, []);
+
+        // Render the app
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
